@@ -118,6 +118,7 @@ chsh -s "$fish_path"
 
 ## Neovim 功能
 
+- 常用快捷键见 [Neovim 快捷键](docs/nvim-keymaps.md)。
 - 基于 LazyVim：默认 **Solarized Osaka**，使用 vivid 和透明背景；另有 VS Code、Catppuccin、Gruvbox、TokyoNight。
 - Rust、Python、TypeScript/JavaScript、JSON、Tailwind、Markdown、TOML、YAML、Docker 的 LazyVim extras；HTML/CSS 使用常规支持。
 - Python 使用 LazyVim 的环境选择器，`<leader>cv` 可选择项目虚拟环境；额外搜索 Miniforge 和用户 Conda 环境。
