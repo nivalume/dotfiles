@@ -54,7 +54,13 @@ class ChezmoiSmokeTests(unittest.TestCase):
                 for source in (ROOT / "modules/nvim").rglob("*"):
                     if source.is_file():
                         self.assertEqual((nvim / source.relative_to(ROOT / "modules/nvim")).read_bytes(), source.read_bytes())
-                self.assertEqual((self.home / ".config/fish/config.fish").is_file(), system != "windows")
+                for target, source in ((".zshrc", "zshrc"), (".config/starship.toml", "starship.toml")):
+                    path = self.home / target
+                    if system == "windows":
+                        self.assertFalse(path.exists())
+                    else:
+                        self.assertEqual(path.read_bytes(), (ROOT / "modules/zsh" / source).read_bytes())
+                self.assertFalse((self.home / ".config/fish").exists())
                 self.assertEqual((self.home / ".config/powershell/profile.ps1").is_file(), system == "windows")
                 self.assertEqual((self.home / ".config/herdr/config.toml").is_file(), system == "darwin")
                 self.chezmoi(ROOT, "verify", "--exclude=scripts", system=system)
@@ -64,7 +70,7 @@ class ChezmoiSmokeTests(unittest.TestCase):
         repo = self.tmp / "repo with space"
         shutil.copytree(ROOT, repo, ignore=shutil.ignore_patterns(".git", "__pycache__", ".DS_Store"))
         subprocess.run(["git", "init", "--quiet", str(repo)], check=True, capture_output=True)
-        (repo / "scripts/setup.sh").write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$DOTFILES_INSTALL_CODEX" > "$HOME/setup-ran"\n')
+        (repo / "scripts/setup.sh").write_text('#!/usr/bin/env bash\ntouch "$HOME/setup-ran"\n')
         old = self.tmp / "old-nvim"
         (old / "lua/plugins").mkdir(parents=True)
         (old / "lua/plugins/personal.lua").write_text("old settings\n")
@@ -76,7 +82,7 @@ class ChezmoiSmokeTests(unittest.TestCase):
         target = self.home / ".config/nvim"
         self.assertFalse(target.is_symlink())
         self.assertTrue((target / ".dotc-managed").is_file())
-        self.assertEqual((self.home / "setup-ran").read_text().strip(), "false")
+        self.assertTrue((self.home / "setup-ran").is_file())
         self.assertFalse((target / "lua/plugins/personal.lua").exists())
         self.assertEqual((old / "lua/plugins/personal.lua").read_text(), "old settings\n")
         backups = list((self.home / ".local/state/dotc/backups").glob("nvim-*/nvim/lua/plugins/personal.lua"))
@@ -91,7 +97,7 @@ class ChezmoiSmokeTests(unittest.TestCase):
         repo = self.tmp / "repo with space"
         shutil.copytree(ROOT, repo, ignore=shutil.ignore_patterns(".git", "__pycache__", ".DS_Store"))
         subprocess.run(["git", "init", "--quiet", str(repo)], check=True, capture_output=True)
-        (repo / "scripts/setup.ps1").write_text("Set-Content -Path (Join-Path $env:USERPROFILE 'setup-ran') -Value $env:DOTFILES_INSTALL_CODEX\n")
+        (repo / "scripts/setup.ps1").write_text("Set-Content -Path (Join-Path $env:USERPROFILE 'setup-ran') -Value 'ok'\n")
         local = self.home / "AppData/Local"
         old = local / "nvim/lua/plugins"
         old.mkdir(parents=True)
@@ -101,7 +107,7 @@ class ChezmoiSmokeTests(unittest.TestCase):
         self.chezmoi(repo, "apply", "--force")
         target = local / "nvim"
         self.assertTrue((target / ".dotc-managed").is_file())
-        self.assertEqual((self.home / "setup-ran").read_text().strip(), "false")
+        self.assertTrue((self.home / "setup-ran").is_file())
         self.assertFalse((target / "lua/plugins/personal.lua").exists())
         backups = list((local / "dotc/backups").glob("nvim-*/lua/plugins/personal.lua"))
         self.assertEqual(len(backups), 1)
@@ -109,21 +115,37 @@ class ChezmoiSmokeTests(unittest.TestCase):
         self.chezmoi(repo, "apply", "--force")
         self.assertEqual(len(list((local / "dotc/backups").glob("nvim-*"))), 1)
 
-    @unittest.skipUnless(shutil.which("fish"), "Fish is not installed")
-    def test_fish_reconciliation_is_idempotent(self):
-        functions = self.home / ".config/fish/functions"
-        functions.mkdir(parents=True)
-        plugins = (ROOT / "modules/fish/fish_plugins").read_text().splitlines()
-        (functions / "fisher.fish").write_text(
-            'function fisher\n if test "$argv[1]" = list\n  printf "%s\\n" '
-            + " ".join(plugins)
-            + '\n else\n  echo unexpected_update >&2\n  return 1\n end\nend\n'
+    @unittest.skipIf(os.name == "nt", "Unix shell migration")
+    def test_apply_preserves_existing_fish_config(self):
+        fish_config = self.home / ".config/fish/config.fish"
+        fish_config.parent.mkdir(parents=True)
+        fish_config.write_text("set -gx PERSONAL_SETTING value\n")
+        self.chezmoi(ROOT, "apply", "--exclude=scripts", "--force")
+        self.assertEqual(fish_config.read_text(), "set -gx PERSONAL_SETTING value\n")
+
+    @unittest.skipUnless(os.name != "nt" and shutil.which("zsh"), "Zsh is unavailable")
+    def test_zsh_starts_starship_and_keeps_managed_npm_prefix(self):
+        self.chezmoi(ROOT, "apply", "--exclude=scripts", "--force")
+        bin_dir = self.home / ".local/bin"
+        bin_dir.mkdir(exist_ok=True)
+        for name, body in {
+            "starship": """[ "$*" = "init zsh" ] && printf "%s\\n" "PROMPT='starship> '" """,
+            "npm": 'printf "%s\\n" "$NPM_CONFIG_PREFIX"',
+        }.items():
+            file = bin_dir / name
+            file.write_text("#!/bin/sh\n" + body + "\n")
+            file.chmod(0o755)
+        (self.home / ".zshrc.local").write_text("export PERSONAL_SETTING=loaded\n")
+        self.env.update({"ZDOTDIR": str(self.home), "NPM_CONFIG_PREFIX": str(self.home / ".local")})
+
+        result = subprocess.run(
+            ["zsh", "-ic", '[[ -o ignoreeof ]] || exit 1\n'
+             'print -r -- "$PROMPT" "$PERSONAL_SETTING"\n'
+             'npm\n'
+             'print -r -- "${NPM_CONFIG_PREFIX-unset}"'],
+            env=self.env, text=True, capture_output=True, check=True,
         )
-        for name in ("nvm", "tide", "fzf_configure_bindings"):
-            (functions / (name + ".fish")).write_text("function " + name + "\nend\n")
-        self.env["DOTFILES_ROOT"] = str(ROOT)
-        subprocess.run(["fish", str(ROOT / "scripts/install-fish-plugins.fish")],
-                       env=self.env, text=True, capture_output=True, check=True)
+        self.assertEqual(result.stdout.splitlines(), ["starship>  loaded", str(self.home / ".local"), "unset"])
 
     def test_readme_documents_pinned_versions(self):
         readme = (ROOT / "README.md").read_text()
@@ -179,10 +201,16 @@ class ChezmoiSmokeTests(unittest.TestCase):
         finally:
             subprocess.run(["tmux", "-L", name, "kill-server"], env=self.env, capture_output=True)
 
-    def test_init_persists_source_and_optional_settings(self):
-        self.config.write_text('[data]\nemail="test@example.com"\nname="Test"\ngithubUser="test"\ninstallCodex=true\n')
+    def test_init_persists_source_and_drops_legacy_ai_settings(self):
+        legacy_keys = ("installCodex", "installGrok", "installClaudeCode")
+        with self.config.open("a") as config:
+            for key in legacy_keys:
+                config.write(f"{key}=true\n")
         self.chezmoi(ROOT, "init", "--apply", "--exclude=scripts", "--force")
-        self.assertIn("installCodex = true", self.config.read_text())
+        rendered = self.config.read_text()
+        self.assertIn('email = "test@example.com"', rendered)
+        for key in legacy_keys:
+            self.assertNotIn(key, rendered)
         result = subprocess.run(
             ["chezmoi", "--config", str(self.config), "execute-template", "{{ .chezmoi.workingTree }}"],
             env=self.env, text=True, capture_output=True, check=True,

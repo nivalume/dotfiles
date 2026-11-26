@@ -17,6 +17,4 @@ case "$(uname -s)" in
 esac
 bash "$DOTFILES_ROOT/scripts/install-toolchains.sh"
 bash "$DOTFILES_ROOT/scripts/install-native-tools.sh"
-fish "$DOTFILES_ROOT/scripts/install-fish-plugins.fish"
-bash "$DOTFILES_ROOT/scripts/install-ai-clis.sh"
 log "Setup completed. Open a new shell, then run scripts/doctor.sh."

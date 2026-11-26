@@ -1,4 +1,5 @@
-fish
+zsh
+starship
 git
 build-essential
 ca-certificates

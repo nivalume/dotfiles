@@ -3,7 +3,6 @@ bat
 curl
 eza
 fd
-fish
 fzf
 git
 ghq
@@ -14,7 +13,9 @@ just
 lazygit
 neovim
 ripgrep
+starship
 tmux
 unzip
 xz
 zoxide
+zsh

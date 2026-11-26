@@ -1,5 +1,6 @@
 {{- if eq .chezmoi.os "windows" }}
-.config/fish
+.zshrc
+.config/starship.toml
 .config/tmux
 .config/nvim
 .config/lazygit
@@ -15,10 +16,7 @@ AppData
 .config/gwq
 .local/bin/herdr-move-workspace
 {{- end }}
-.config/fish/config-local.fish
-.config/fish/fish_variables
-.config/fish/completions
-.config/fish/conf.d
+.zshrc.local
 .config/nvim/lazy-lock.json
 AppData/Local/nvim/lazy-lock.json
 .config/powershell/profile.local.ps1

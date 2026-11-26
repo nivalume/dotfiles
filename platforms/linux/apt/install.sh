@@ -18,7 +18,7 @@ if ((${#missing[@]})); then
             available+=("$package")
         else
             case "$package" in
-                gh|git-delta|just|lazygit|zoxide) log "Using upstream release for $package." ;;
+                gh|git-delta|just|lazygit|zoxide|starship) log "Using upstream release for $package." ;;
                 *) die "No apt candidate for required package $package. Check your distribution repositories." ;;
             esac
         fi
@@ -64,6 +64,7 @@ install_binary dandavison/delta "^delta-.*-${delta_target}\\.tar\\.gz$" delta
 install_binary casey/just "^just-.*-${rust_arch}-unknown-linux-musl\\.tar\\.gz$" just
 install_binary ajeetdsouza/zoxide "^zoxide-.*-${rust_arch}-unknown-linux-musl\\.tar\\.gz$" zoxide
 install_binary x-motemen/ghq "^ghq_linux_${go_arch}\\.zip$" ghq
+install_binary starship/starship "^starship-${rust_arch}-unknown-linux-musl\\.tar\\.gz$" starship
 
 if ! installed min && ! installed min-browser; then
     url=$(latest_asset minbrowser/min "^min-[0-9.]+-${min_arch}\\.deb$")

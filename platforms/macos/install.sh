@@ -12,7 +12,7 @@ if ! command -v brew >/dev/null 2>&1; then
     temp_dir=$(mktemp -d)
     trap 'rm -rf "$temp_dir"' EXIT
     download https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh "$temp_dir/homebrew.sh"
-    NONINTERACTIVE=1 bash "$temp_dir/homebrew.sh"
+    bash "$temp_dir/homebrew.sh"
     for candidate in /opt/homebrew/bin/brew /usr/local/bin/brew; do
         if [[ -x "$candidate" ]]; then eval "$("$candidate" shellenv)"; break; fi
     done

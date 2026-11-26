@@ -20,7 +20,7 @@ check_version() {
     [[ "$actual" == "$expected" || "$actual" == "v$expected" ]] || failed=1
 }
 
-for name in git fish nvim gh ghq lazygit delta zoxide just fzf rg fd uv conda; do check_command "$name"; done
+for name in git zsh starship nvim gh ghq lazygit delta zoxide just fzf rg fd uv conda; do check_command "$name"; done
 check_version node "$NODE_VERSION"
 check_version npm "$NPM_VERSION"
 check_version pnpm "$PNPM_VERSION"

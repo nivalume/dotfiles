@@ -1,0 +1,114 @@
+export EDITOR=nvim
+
+if [[ $OSTYPE == darwin* ]]; then
+    if [[ -x /opt/homebrew/bin/brew ]]; then
+        eval "$(/opt/homebrew/bin/brew shellenv)"
+    elif [[ -x /usr/local/bin/brew ]]; then
+        eval "$(/usr/local/bin/brew shellenv)"
+    fi
+fi
+
+typeset -U path
+path=("$HOME/.local/bin" "$HOME/.local/opt/node/bin" "$HOME/.bun/bin" "$HOME/.cargo/bin" "${path[@]}")
+if [[ -n ${NVM_BIN:-} && -d $NVM_BIN ]]; then
+    path=("$NVM_BIN" "${path[@]}")
+fi
+
+# Clear the prefix inherited from the old Fish config so nvm can switch versions.
+if [[ ${NPM_CONFIG_PREFIX:-} == "$HOME/.local" ]]; then
+    unset NPM_CONFIG_PREFIX
+fi
+if [[ -x "$HOME/.local/bin/npm" ]]; then
+    npm() {
+        if [[ $(whence -p npm) == "$HOME/.local/bin/npm" ]]; then
+            NPM_CONFIG_PREFIX="${NPM_CONFIG_PREFIX:-$HOME/.local}" command npm "$@"
+        else
+            command npm "$@"
+        fi
+    }
+fi
+
+HISTFILE=${HISTFILE:-${ZDOTDIR:-$HOME}/.zsh_history}
+HISTSIZE=10000
+SAVEHIST=10000
+setopt HIST_IGNORE_DUPS SHARE_HISTORY IGNORE_EOF
+
+autoload -Uz compinit
+compinit
+bindkey -e
+bindkey '^D' delete-char
+
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+    source "$NVM_DIR/nvm.sh" --no-use
+fi
+if [[ -x "$HOME/miniforge3/bin/conda" ]]; then
+    eval "$("$HOME/miniforge3/bin/conda" shell.zsh hook)"
+fi
+if (( $+commands[zoxide] )); then
+    eval "$(zoxide init zsh)"
+fi
+
+alias g=git cz=chezmoi pn=pnpm
+if (( $+commands[nvim] )); then
+    alias vim=nvim
+fi
+if (( $+commands[eza] )); then
+    alias ll='eza -l -g --icons=auto' lla='eza -la -g --icons=auto'
+fi
+
+cpwd() {
+    local directory=$PWD
+    if [[ $directory == "$HOME" || $directory == "$HOME/"* ]]; then
+        directory="~${directory#"$HOME"}"
+    fi
+    if (( $+commands[pbcopy] )); then
+        printf '%s' "$directory" | pbcopy
+    elif (( $+commands[wl-copy] )); then
+        printf '%s' "$directory" | wl-copy
+    elif (( $+commands[xclip] )); then
+        printf '%s' "$directory" | xclip -selection clipboard
+    else
+        print -u2 'cpwd requires pbcopy, wl-copy or xclip'
+        return 1
+    fi
+}
+
+if [[ -o zle ]] && (( $+commands[fzf] )); then
+    if fzf_integration=$(fzf --zsh 2>/dev/null); then
+        eval "$fzf_integration"
+    elif [[ -r /usr/share/doc/fzf/examples/key-bindings.zsh ]]; then
+        source /usr/share/doc/fzf/examples/key-bindings.zsh
+    fi
+    unset fzf_integration
+
+    _dotc_fzf_cd() {
+        local selected
+        zle -I
+        selected=$(
+            {
+                printf '%s\n' "$HOME/.config"
+                if (( $+commands[ghq] )); then
+                    ghq list --full-path
+                fi
+                find . -mindepth 1 -maxdepth 2 -type d -not -path '*/.git*' 2>/dev/null
+            } | sort -u | fzf --no-multi --layout reverse --prompt 'directory> '
+        )
+        if [[ -n $selected ]]; then
+            builtin cd -- "$selected"
+        fi
+        zle reset-prompt
+    }
+    zle -N _dotc_fzf_cd
+    bindkey '^F' _dotc_fzf_cd
+    if (( ${+widgets[fzf-file-widget]} )); then
+        bindkey '^O' fzf-file-widget
+    fi
+fi
+
+if [[ -r "${ZDOTDIR:-$HOME}/.zshrc.local" ]]; then
+    source "${ZDOTDIR:-$HOME}/.zshrc.local"
+fi
+if (( $+commands[starship] )); then
+    eval "$(starship init zsh)"
+fi

@@ -8,6 +8,3 @@ sourceDir = {{ .chezmoi.workingTree | quote }}
     email = {{ $email | quote }}
     name = {{ $name | quote }}
     githubUser = {{ $githubUser | quote }}
-    installGrok = {{ index . "installGrok" | default false }}
-    installCodex = {{ index . "installCodex" | default false }}
-    installClaudeCode = {{ index . "installClaudeCode" | default false }}
