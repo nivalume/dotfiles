@@ -1,5 +1,5 @@
 $env:NPM_CONFIG_PREFIX = Join-Path $env:APPDATA 'npm'
-$env:Path = "$env:NPM_CONFIG_PREFIX;$env:LOCALAPPDATA\Programs\nodejs\current;$env:USERPROFILE\.bun\bin;$env:USERPROFILE\.local\bin;$env:USERPROFILE\.cargo\bin;$env:USERPROFILE\miniforge3\condabin;$env:Path"
+$env:Path = "$env:NPM_CONFIG_PREFIX;$env:LOCALAPPDATA\Programs\nodejs\current;$env:USERPROFILE\.local\bin;$env:USERPROFILE\.cargo\bin;$env:USERPROFILE\miniforge3\condabin;$env:Path"
 $env:EDITOR = 'nvim'
 
 foreach ($module in @('PSReadLine', 'posh-git', 'Terminal-Icons', 'PSFzf')) {

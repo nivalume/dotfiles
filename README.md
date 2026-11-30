@@ -11,7 +11,7 @@
 | 编辑器 | Neovim + LazyVim | Neovim + LazyVim | Neovim + LazyVim | Neovim + LazyVim |
 | Rust | rustup + Apple Command Line Tools | rustup + build-essential | rustup + base-devel | rustup + MSVC Build Tools / Windows SDK |
 | Python | Miniforge + uv | Miniforge + uv | Miniforge + uv | Miniforge + uv |
-| 前端 | NVM、Node.js、npm、pnpm、Bun | 相同 | 相同 | NVM for Windows、Node.js、npm、pnpm、Bun |
+| 前端 | NVM、Node.js、npm、pnpm | 相同 | 相同 | NVM for Windows、Node.js、npm、pnpm |
 | Git / 终端工具 | Git、gh、ghq、lazygit、delta、zoxide、just、fzf、fd、ripgrep | 相同 | 相同 | 相同 |
 | 终端工作区 | tmux、herdr | tmux | tmux | Windows Terminal；WSL 可使用 Linux 配置 |
 | Min Browser | — | 官方 `.deb` | AUR `min-browser-bin` | WinGet |
@@ -30,17 +30,16 @@ macOS 和 Linux 的安装脚本支持 x86-64、arm64；Windows 的原生安装�
 | 工具 | 当前版本 | 安装与升级 |
 | --- | --- | --- |
 | Rust | 1.99.1 | rustup；包含 rustfmt、clippy、rust-analyzer、rust-src |
-| Node.js | 26.13.0 | 官方发行包 |
+| Node.js | 22.23.5 | 官方发行包 |
 | npm | 12.2.2 | npm 全局安装 |
 | pnpm | 11.28.11 | npm 全局安装 |
-| Bun | 1.4.4 | 官方安装程序 |
 | nvm-sh | 0.41.0 | macOS/Linux；Windows 使用 NVM for Windows |
 | Neovim | 不锁定 | 系统包管理器；Debian/Ubuntu 使用上游发行包 |
 | uv、Miniforge | 不锁定 | 官方安装程序 |
 | Starship | 不锁定 | Homebrew、apt、pacman；apt 无可用包时使用上游发行包 |
 | LazyVim 插件及系统包 | 不锁定 | lazy.nvim 或平台包管理器 |
 
-Rust、Node.js、npm、pnpm、Bun 和 nvm-sh 的版本以 [`config/versions.env`](config/versions.env) 为唯一配置。修改后运行 `chezmoi apply` 更新。首次安装未锁定工具时获取当时可用的版本，普通 `apply` 会补齐缺失项，不会主动升级所有已安装的软件。不同平台的包仓库和未锁定插件可能提供不同版本；如需完全相同的二进制与插件版本，需要额外锁定这些依赖。
+Rust、Node.js、npm、pnpm 和 nvm-sh 的版本以 [`config/versions.env`](config/versions.env) 为唯一配置。修改后运行 `chezmoi apply` 更新。首次安装未锁定工具时获取当时可用的版本，普通 `apply` 会补齐缺失项，不会主动升级所有已安装的软件。不同平台的包仓库和未锁定插件可能提供不同版本；如需完全相同的二进制与插件版本，需要额外锁定这些依赖。
 
 ## 安装
 

@@ -70,7 +70,3 @@ fi
 if [[ ! -d "$HOME/.local/lib/node_modules/commitizen" || ! -d "$HOME/.local/lib/node_modules/cz-git" ]]; then
     "$HOME/.local/bin/npm" install --global --no-audit --no-fund commitizen cz-git
 fi
-if [[ ! -x "$HOME/.bun/bin/bun" ]] || [[ $("$HOME/.bun/bin/bun" --version) != "$BUN_VERSION" ]]; then
-    download https://bun.com/install "$temp_dir/bun.sh"
-    BUN_INSTALL="$HOME/.bun" bash "$temp_dir/bun.sh" "bun-v$BUN_VERSION"
-fi

@@ -24,7 +24,6 @@ for name in git zsh starship nvim gh ghq lazygit delta zoxide just fzf rg fd uv 
 check_version node "$NODE_VERSION"
 check_version npm "$NPM_VERSION"
 check_version pnpm "$PNPM_VERSION"
-check_version bun "$BUN_VERSION"
 if command -v rustup >/dev/null 2>&1; then
     rustup run "$RUST_VERSION" rustc --version || failed=1
 else

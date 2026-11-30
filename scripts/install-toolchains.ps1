@@ -40,7 +40,7 @@ try {
     }
     New-Item -ItemType Junction -Path $nodeCurrent -Target $nodeHome | Out-Null
     $npmPrefix = Join-Path $env:APPDATA 'npm'
-    Add-UserPath @($npmPrefix, $nodeCurrent, (Join-Path $env:USERPROFILE '.bun\bin'), (Join-Path $env:USERPROFILE '.cargo\bin'))
+    Add-UserPath @($npmPrefix, $nodeCurrent, (Join-Path $env:USERPROFILE '.cargo\bin'))
     [Environment]::SetEnvironmentVariable('NPM_CONFIG_PREFIX', $npmPrefix, 'User')
     $env:NPM_CONFIG_PREFIX = $npmPrefix
     $nodeNpm = Join-Path $nodeCurrent 'npm.cmd'
@@ -54,11 +54,5 @@ try {
     $npmModules = Join-Path $npmPrefix 'node_modules'
     if (-not (Test-Path "$npmModules\commitizen") -or -not (Test-Path "$npmModules\cz-git")) {
         Invoke-Checked $globalNpm @('install', '--global', '--no-audit', '--no-fund', 'commitizen', 'cz-git')
-    }
-    $bun = Join-Path $env:USERPROFILE '.bun\bin\bun.exe'
-    if (-not (Test-Path $bun) -or (& $bun --version) -ne $versions.BUN_VERSION) {
-        $installer = Invoke-RestMethod https://bun.com/install.ps1
-        & ([scriptblock]::Create($installer)) -Version $versions.BUN_VERSION
-        if (-not (Test-Path $bun) -or (& $bun --version) -ne $versions.BUN_VERSION) { throw 'Pinned Bun installation failed.' }
     }
 } finally { Remove-Item -LiteralPath $tempDir -Recurse -Force }

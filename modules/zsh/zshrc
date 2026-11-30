@@ -9,7 +9,7 @@ if [[ $OSTYPE == darwin* ]]; then
 fi
 
 typeset -U path
-path=("$HOME/.local/bin" "$HOME/.local/opt/node/bin" "$HOME/.bun/bin" "$HOME/.cargo/bin" "${path[@]}")
+path=("$HOME/.local/bin" "$HOME/.local/opt/node/bin" "$HOME/.cargo/bin" "${path[@]}")
 if [[ -n ${NVM_BIN:-} && -d $NVM_BIN ]]; then
     path=("$NVM_BIN" "${path[@]}")
 fi

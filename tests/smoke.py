@@ -180,7 +180,6 @@ class ChezmoiSmokeTests(unittest.TestCase):
         executable(node, 'printf "v%s\\n" "' + versions["NODE_VERSION"] + '"')
         executable(self.home / ".local/bin/npm", 'printf "%s\\n" "' + versions["NPM_VERSION"] + '"')
         executable(self.home / ".local/bin/pnpm", 'printf "%s\\n" "' + versions["PNPM_VERSION"] + '"')
-        executable(self.home / ".bun/bin/bun", 'printf "%s\\n" "' + versions["BUN_VERSION"] + '"')
         executable(self.home / ".cargo/bin/rustup", 'printf "%s\\n" "$*" >> "$HOME/rustup.log"')
         executable(self.home / ".local/bin/curl", 'echo unexpected-download >&2; exit 1')
         (self.home / ".nvm").mkdir()
