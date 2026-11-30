@@ -12,9 +12,13 @@ AppData
 .config/powershell
 {{- end }}
 {{- if ne .chezmoi.os "darwin" }}
+Library
 .config/herdr
 .config/gwq
 .local/bin/herdr-move-workspace
+{{- end }}
+{{- if ne .chezmoi.os "linux" }}
+.config/Code
 {{- end }}
 .zshrc.local
 .config/nvim/lazy-lock.json

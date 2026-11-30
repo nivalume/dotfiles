@@ -1,6 +1,6 @@
 # Jackson 的 dotfiles
 
-使用 [chezmoi](https://www.chezmoi.io/) 管理开发环境。仓库包含公共配置、各平台的软件清单、Neovim 和终端配置，以及 Rust、Python 和前端工具链的安装脚本。
+使用 [chezmoi](https://www.chezmoi.io/) 管理开发环境。仓库包含公共配置、各平台的软件清单、Neovim、VS Code 和终端配置，以及 Rust、Python 和前端工具链的安装脚本。
 
 ## 平台与功能
 
@@ -125,6 +125,12 @@ chsh -s "$zsh_path"
 - `<leader>fg` 搜索文件内容，`<leader>fG` 搜索 Git 文件；`<leader>tw` 切换自动换行。文件浏览器可用 `Ctrl+h` 切换隐藏文件、`Ctrl+g` 同时切换隐藏和忽略文件、`Y` 复制相对路径。终端模式下 `Shift+Esc` 切换窗口缩放，取决于终端能否区分该按键。
 - Jupyter 插件未启用。Neovim >= 0.11.2；首次启动及语言工具安装需要网络、Git、C 编译器、`curl`、`ripgrep` 和 `fd`。
 
+## VS Code 配置
+
+- [VS Code 快捷键](docs/vscode-keymaps.md)包含读代码速查、跳转历史和全部自定义映射。VSCodeVim 使用空格作为 Leader，组合键超时为 1000 ms。
+- 编辑器和集成终端统一使用 `FiraCode Nerd Font`，字号 16。Vim 映射需要 VSCodeVim 扩展，部分 Git 键位需要 GitLens。VS Code、扩展和该字体可单独安装。
+- chezmoi 将 [`settings.json`](modules/vscode/settings.json) 和 [`keybindings.json`](modules/vscode/keybindings.json) 部署到 VS Code 的默认用户配置目录。macOS 使用 `~/Library/Application Support/Code/User`，Linux 使用 `~/.config/Code/User`，Windows 使用 `AppData/Roaming/Code/User`。已有个人设置时，先用 `chezmoi diff` 核对将要替换的内容。
+
 ## 更新
 
 从仓库目录拉取更新并应用：
@@ -149,7 +155,7 @@ chezmoi --source "$PWD" apply
 chezmoi/       chezmoi 模板、目标路径和安装钩子
 common/        Git、lazygit 和公共命令
 config/        锁定工具链版本
-modules/       nvim、Zsh、Starship、PowerShell、tmux 配置
+modules/       Neovim、VS Code、Zsh、Starship、PowerShell、tmux 配置
 platforms/     macOS、Linux、Windows 安装清单和平台设置
 scripts/       跨平台安装与检查脚本
 ```

@@ -44,8 +44,13 @@ class ChezmoiSmokeTests(unittest.TestCase):
             command += ["--override-data", json.dumps({"chezmoi": {"os": system, "osRelease": {"id": "ubuntu"}}})]
         return subprocess.run(command + list(args), env=self.env, text=True, capture_output=True, check=True)
 
-    def test_platform_files_and_nvim_sources_match(self):
-        for system in ("darwin", "linux", "windows"):
+    def test_platform_files_match_sources(self):
+        vscode_targets = {
+            "darwin": "Library/Application Support/Code/User",
+            "linux": ".config/Code/User",
+            "windows": "AppData/Roaming/Code/User",
+        }
+        for system, vscode_target in vscode_targets.items():
             with self.subTest(system=system):
                 shutil.rmtree(self.home)
                 self.home.mkdir()
@@ -54,6 +59,12 @@ class ChezmoiSmokeTests(unittest.TestCase):
                 for source in (ROOT / "modules/nvim").rglob("*"):
                     if source.is_file():
                         self.assertEqual((nvim / source.relative_to(ROOT / "modules/nvim")).read_bytes(), source.read_bytes())
+                for filename in ("settings.json", "keybindings.json"):
+                    source = ROOT / "modules/vscode" / filename
+                    self.assertEqual((self.home / vscode_target / filename).read_bytes(), source.read_bytes())
+                for other_target in vscode_targets.values():
+                    if other_target != vscode_target:
+                        self.assertFalse((self.home / other_target).exists())
                 for target, source in ((".zshrc", "zshrc"), (".config/starship.toml", "starship.toml")):
                     path = self.home / target
                     if system == "windows":
